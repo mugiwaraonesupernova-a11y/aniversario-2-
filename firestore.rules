@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Cambia estos dos emails por los vuestros (los mismos que en index.html)
+    function ariadna() { return request.auth.token.email == 'ariadna@example.com'; }
+    function paquito() { return request.auth.token.email == 'paquito@example.com'; }
+
+    function esSuSemana(w) {
+      return (int(w) % 2 == 1 && ariadna()) || (int(w) % 2 == 0 && paquito());
+    }
+    // Semana 1 empieza el 26/11/2026 (UTC). Cambia la fecha si la cambias en index.html
+    function yaAbierta(w) {
+      return request.time >= timestamp.date(2026, 11, 26) + duration.value((int(w) - 1) * 7, 'd');
+    }
+
+    match /weeks/{w} {
+      allow read: if request.auth != null && (ariadna() || paquito());
+      allow create, update: if request.auth != null && esSuSemana(w)
+                            && int(w) >= 1 && int(w) <= 52 && yaAbierta(w);
+      allow delete: if request.auth != null && esSuSemana(w);
+    }
+
+    // Dónde se guarda el móvil de cada uno para los avisos (solo escribe su dueño; no se puede leer desde la web)
+    match /tokens/{w} {
+      allow create, update: if request.auth != null
+                            && ((w == '0' && ariadna()) || (w == '1' && paquito()));
+    }
+
+    // Corazones: solo los pone la otra persona, y solo en una semana que ya existe
+    match /hearts/{w} {
+      allow read: if request.auth != null && (ariadna() || paquito());
+      allow create, update, delete: if request.auth != null && (ariadna() || paquito())
+                            && !esSuSemana(w) && int(w) >= 1 && int(w) <= 52
+                            && exists(/databases/$(database)/documents/weeks/$(w));
+    }
+  }
+}
