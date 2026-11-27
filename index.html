@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>A por nuestro tercer año</title>
+<title>Contigo</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#e3e2dd">
@@ -29,7 +29,8 @@ h1{font:italic 700 clamp(40px,8.5vw,80px)/1.05 "Playfair Display",Georgia,serif;
 .sub{font:500 clamp(24px,4.4vw,32px)/1.25 Caveat,cursive;color:var(--mute);text-align:center;max-width:30ch;margin:0 auto 26px}
 .bar{height:6px;max-width:420px;margin:0 auto 6px;background:var(--line);border-radius:6px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--b));transition:width .5s}
-.count{font:500 22px Caveat,cursive;color:var(--mute);text-align:center;margin-bottom:34px}
+.count{font:500 22px Caveat,cursive;color:var(--mute);text-align:center;margin-bottom:6px}
+.days{font:500 clamp(26px,5vw,34px)/1.1 Caveat,cursive;text-align:center;color:var(--ink);margin-bottom:34px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:34px 24px;padding:8px 6px}
 .tile{--r:0deg;--c:var(--a);appearance:none;border:0;font:inherit;color:#44413b;cursor:pointer;position:relative;text-align:center;background:#f5f4f0;padding:11px 11px 6px;box-shadow:0 10px 22px rgba(68,65,59,.12);transform:rotate(var(--r));transition:transform .25s,box-shadow .25s}
 .tile:nth-child(4n+1){--r:-1deg}.tile:nth-child(4n+2){--r:.8deg}.tile:nth-child(4n+3){--r:-.6deg}.tile:nth-child(4n+4){--r:1.2deg}
@@ -71,11 +72,20 @@ input[type=range]{width:100%;accent-color:var(--a)}
 
 input[type=password]{width:100%;border:2px solid var(--line);border-radius:999px;padding:12px 18px;font:500 17px "Playfair Display",serif;background:transparent;color:var(--ink)}
 input[type=password]:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.hrt{position:absolute;right:8px;bottom:8px;background:#f4f3ef;border-radius:999px;padding:0 8px;font-size:18px;line-height:26px;color:#c0576b;box-shadow:0 2px 6px rgba(68,65,59,.25)}
 .tile.show .ov{opacity:1}
-.peek{display:none;position:absolute;left:6px;top:6px;z-index:2;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:rgba(244,243,239,.88);color:#44413b;font-size:13px;line-height:1;cursor:pointer;box-shadow:0 2px 6px rgba(68,65,59,.25)}
-.peek:focus-visible{outline:2px solid #44413b;outline-offset:2px}
-@media (hover:none){.peek{display:grid;place-items:center}}
+.cap{display:flex;align-items:center;gap:2px}
+.cap .mid{flex:1;min-width:0}
+.slot,.peek,.hbtn{width:32px;height:32px;flex:none}
+.peek,.hbtn{border:0;background:transparent;padding:5px;color:#44413b;cursor:pointer;border-radius:50%;display:grid;place-items:center}
+.peek:hover,.hbtn:hover,.peek[aria-expanded=true]{background:rgba(68,65,59,.1)}
+.peek:focus-visible,.hbtn:focus-visible{outline:2px solid #44413b}
+.peek svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.hbtn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2}
+.hbtn.on{color:#d23b50}.hbtn.on svg{fill:currentColor}
+.hbtn.static{cursor:default}.hbtn.static:hover{background:transparent}
+.foot{text-align:center;margin-top:46px;font-size:14px;color:var(--mute)}
+.foot button{all:unset;cursor:pointer;text-decoration:underline}
+.foot button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .err{color:#a3402f;font-size:14px;min-height:20px}
 .top .out{margin-left:8px}
 </style>
@@ -83,11 +93,13 @@ input[type=password]:focus-visible{outline:3px solid var(--ink);outline-offset:2
 <body>
 <main>
   <div class="top"><span id="hello"></span></div>
-  <h1>A por nuestro tercer año</h1>
-  <p class="sub">Cada semana, un pedacito de nosotros guardado para que el tiempo no se lo lleve.</p>
+  <h1>Contigo</h1>
+  <p class="sub">Un pedacito de nosotros para que el tiempo no se lo lleve.</p>
   <div class="bar"><i id="prog"></i></div>
   <div class="count" id="count"></div>
+  <div class="days" id="days"></div>
   <div class="grid" id="grid"></div>
+  <p class="foot" id="foot" style="display:none"><button id="fNotif" type="button">Activar avisos</button><span id="fSep"> · </span><button id="fOut" type="button">Cerrar sesión</button></p>
 </main>
 
 <dialog id="whoD"><div class="dlg" style="text-align:center">
@@ -106,7 +118,6 @@ input[type=password]:focus-visible{outline:3px solid var(--ink);outline-offset:2
   <div class="who" id="dWho"></div>
   <div class="pv" id="pv"></div>
   <input type="file" id="file" accept="image/*" hidden>
-  <div class="row"><button class="btn ghost" id="heart" type="button" style="display:none"></button></div>
   <div class="row" id="pickRow"><button class="btn ghost" id="pick" type="button">Elegir foto</button></div>
   <textarea id="txt" maxlength="500" placeholder="Qué hicimos y por qué fue especial…"></textarea>
   <div class="row">
@@ -154,19 +165,17 @@ const opened=n=>Date.now()>=wstart(n).getTime();
 const mine=n=>me!==null&&who(n)===me;
 
 function hello(){
-  const h=$("hello");h.innerHTML="";if(me===null)return;
-  h.appendChild(document.createTextNode("Hola, "+P[me]+" 💌"));
-  const b=document.createElement("button");b.className="out";b.textContent="salir";
-  b.onclick=()=>signOut(auth);h.appendChild(b);
-  if(!("Notification" in window&&Notification.permission==="granted")){
-    const n=document.createElement("button");n.className="out";n.textContent="🔔 avisos";
-    n.onclick=()=>enableNotifs(false);h.appendChild(n);
-  }
+  $("hello").textContent=me===null?"":"Hola, "+P[me]+" 💌";
+  const granted="Notification" in window&&Notification.permission==="granted";
+  $("foot").style.display=me===null?"none":"";
+  $("fNotif").style.display=$("fSep").style.display=granted?"none":"";
 }
+$("fOut").onclick=()=>signOut(auth);
+$("fNotif").onclick=()=>enableNotifs(false);
 let fgOn=false;
 async function enableNotifs(silent){
   try{
-    if(!("Notification" in window)){if(!silent)toast("En iPhone: Compartir → «Añadir a pantalla de inicio», abre la web desde ese icono y toca 🔔 de nuevo");return}
+    if(!("Notification" in window)){if(!silent)toast("En iPhone: Compartir → «Añadir a pantalla de inicio», abre la web desde ese icono y toca «Activar avisos» de nuevo");return}
     const perm=silent?Notification.permission:await Notification.requestPermission();
     if(perm!=="granted"){if(!silent)toast("Sin permiso no podremos avisarte 🥺");return}
     if(!(await isSupported())){if(!silent)toast("Este navegador no admite avisos");return}
@@ -176,9 +185,16 @@ async function enableNotifs(silent){
     const token=await getToken(msg,{vapidKey:VAPID,serviceWorkerRegistration:reg});
     if(!token)throw new Error("sin token");
     await setDoc(doc(db,"tokens",String(me)),{token,who:EMAILS[me],updated:serverTimestamp()});
-    if(!fgOn){fgOn=true;onMessage(msg,p=>toast("🔔 "+((p.notification&&p.notification.body)||"")))}
-    hello();if(!silent)toast("Avisos activados 🔔");
+    if(!fgOn){fgOn=true;onMessage(msg,p=>toast((p.notification&&p.notification.body)||""))}
+    hello();if(!silent)toast("Avisos activados");
   }catch(e){if(!silent)toast("No se han podido activar los avisos")}
+}
+const NOTE='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="14" height="18" rx="1.5"/><rect x="9" y="6" width="8" height="5"/><path d="M3.5 6H6M3.5 9H6M3.5 12H6M3.5 15H6M3.5 18H6M8.5 17.5h9"/></svg>';
+const HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+async function toggleHeart(n){
+  try{if(hearts[n])await deleteDoc(doc(db,"hearts",String(n)));
+    else await setDoc(doc(db,"hearts",String(n)),{n:n,by:EMAILS[me],updated:serverTimestamp()})}
+  catch(e){toast("No se ha podido enviar el corazón")}
 }
 function render(){
   const g=$("grid");g.innerHTML="";let done=0;
@@ -188,15 +204,19 @@ function render(){
     b.className="tile"+(shown[n]&&has?" show":"")+(!has&&!op?" locked":"")+(!has&&op&&!mine(n)?" wait":"");
     b.style.setProperty("--c",w?"var(--b)":"var(--a)");
     const inner=has?'<img alt="" src="'+esc(e.img)+'">'+(e.text?'<div class="ov">'+esc(e.text)+'</div>':''):(!op?"🔒":(mine(n)?"＋":"♡"));
-    const pk=has&&e.text?'<button type="button" class="peek" aria-label="Ver lo que escribió" aria-expanded="'+!!shown[n]+'">'+(shown[n]?"✕":"💬")+'</button>':'';
-    const hb=pk+(has&&hearts[n]?'<span class="hrt" aria-label="Le ha encantado">♥</span>':'');
     const sub=!has&&!op?"se abre el "+fmt(wstart(n)):P[w]+" · "+fmt(wstart(n));
-    b.innerHTML='<div class="ph">'+inner+hb+'</div><div class="cap">Semana '+n+'<small>'+esc(sub)+'</small></div>';
+    const peek=has&&e.text?'<button type="button" class="peek" aria-label="Ver lo que escribió" aria-expanded="'+!!shown[n]+'">'+NOTE+'</button>':'<span class="slot"></span>';
+    let heart='<span class="slot"></span>';
+    if(has&&!mine(n))heart='<button type="button" class="hbtn'+(hearts[n]?' on':'')+'" aria-pressed="'+!!hearts[n]+'" aria-label="Me encanta">'+HEART+'</button>';
+    else if(has&&hearts[n])heart='<span class="hbtn on static" role="img" aria-label="Le ha encantado">'+HEART+'</span>';
+    b.innerHTML='<div class="ph">'+inner+'</div><div class="cap">'+peek+'<div class="mid">Semana '+n+'<small>'+esc(sub)+'</small></div>'+heart+'</div>';
     b.setAttribute("aria-label","Semana "+n+", "+P[w]);
     b.onclick=()=>openW(n);
     b.onkeydown=ev=>{if(ev.target===b&&(ev.key==="Enter"||ev.key===" ")){ev.preventDefault();openW(n)}};
     const pb=b.querySelector(".peek");
-    if(pb)pb.onclick=ev=>{ev.stopPropagation();shown[n]=!shown[n];b.classList.toggle("show",shown[n]);pb.textContent=shown[n]?"✕":"💬";pb.setAttribute("aria-expanded",!!shown[n])};
+    if(pb)pb.onclick=ev=>{ev.stopPropagation();shown[n]=!shown[n];b.classList.toggle("show",shown[n]);pb.setAttribute("aria-expanded",!!shown[n])};
+    const hb=b.querySelector("button.hbtn");
+    if(hb)hb.onclick=ev=>{ev.stopPropagation();toggleHeart(n)};
     g.appendChild(b);
   }
   $("prog").style.width=(done/52*100)+"%";
@@ -204,32 +224,19 @@ function render(){
 }
 const setPv=src=>{$("pv").innerHTML=src?'<img alt="Foto de la semana" src="'+src+'">':"Aún no hay foto"};
 function openW(n){
-  const e=entries[n]||{},w=who(n);
+  const e=entries[n]||{};
   if(!opened(n)){toast("Esta semana se abre el "+fmt(wstart(n))+" 🔒");return}
-  const can=mine(n);
-  if(!can&&!e.img){toast("Esta semana le toca a "+P[w]+" 💗");return}
+  if(!mine(n)){
+    if(e.img&&e.text){shown[n]=!shown[n];render()}
+    else if(!e.img)toast("Esta semana le toca a tu amor 💗");
+    return;
+  }
   cur=n;pending=e.img||null;
   $("dTitle").textContent="Semana "+n+" · "+fmt(wstart(n));
-  $("dWho").textContent=can?"Es tu semana, "+P[me]:"La semana de "+P[w]+" (solo lectura)";
-  $("dWho").style.color=w?"var(--b)":"var(--a)";
-  $("txt").value=e.text||"";$("txt").readOnly=!can;
-  $("pickRow").style.display=can?"":"none";
-  $("save").style.display=can?"":"none";
-  $("del").style.display=can?"":"none";
-  setPv(pending);refreshHeart();$("dlg").showModal();
+  $("dWho").textContent="Es tu semana, "+P[me];
+  $("dWho").style.color=who(n)?"var(--b)":"var(--a)";
+  $("txt").value=e.text||"";setPv(pending);$("dlg").showModal();
 }
-function refreshHeart(){
-  const e=entries[cur]||{},can=mine(cur),h=!!hearts[cur],b=$("heart");
-  if(!e.img||(can&&!h)){b.style.display="none";return}
-  b.style.display="";b.className="btn"+(!can&&!h?" ghost":"");b.style.background=can||h?"#c0576b":"";
-  b.disabled=can;b.textContent=can?"♥ A "+P[1-me]+" le ha encantado":(h?"♥ Te encanta":"♡ Me encanta");
-}
-$("heart").onclick=async()=>{
-  try{if(hearts[cur])await deleteDoc(doc(db,"hearts",String(cur)));
-    else await setDoc(doc(db,"hearts",String(cur)),{n:cur,by:EMAILS[me],updated:serverTimestamp()})}
-  catch(e){toast("No se ha podido enviar el corazón")}
-};
-
 /* Recorte */
 let im=null,sc=1,base=1,ox=0,oy=0,drag=null;const cv=$("cv"),cx=cv.getContext("2d");
 function clamp(){ox=Math.min(0,Math.max(600-im.width*sc,ox));oy=Math.min(0,Math.max(600-im.height*sc,oy))}
@@ -290,9 +297,15 @@ onAuthStateChanged(auth,user=>{
     entries={};snap.forEach(d=>{const v=d.data();entries[v.n]=v});render();
   },()=>toast("No se pueden leer los recuerdos. Revisa las reglas de Firestore.")));
   unsubs.push(onSnapshot(collection(db,"hearts"),snap=>{
-    hearts={};snap.forEach(d=>{hearts[d.data().n]=true});render();if($("dlg").open)refreshHeart();
+    hearts={};snap.forEach(d=>{hearts[d.data().n]=true});render();
   },()=>{}));
 });
+const TOGETHER=Date.UTC(2024,11,26);   // 26 de diciembre de 2024
+function days(){
+  const t=new Date(),d=Math.floor((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())-TOGETHER)/864e5);
+  $("days").textContent=d+(d===1?" día contigo":" días contigo");
+}
+days();setInterval(days,60000);
 hello();render();
 </script>
 </body>
